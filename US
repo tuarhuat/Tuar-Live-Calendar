@@ -1,0 +1,449 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Tuar’s Earnings Live</title>
+
+<style>
+body{
+  font-family:-apple-system,BlinkMacSystemFont,Arial;
+  background:#0b1020;
+  color:white;
+  margin:0;
+  padding:18px;
+}
+
+h1{
+  margin:0 0 8px;
+  font-size:30px;
+}
+
+.sub{
+  color:#b8c2dd;
+  margin:0 0 18px;
+  line-height:1.4;
+}
+
+#now{
+  color:#b8c2dd;
+  margin:0 0 18px;
+  padding:10px;
+  border:1px solid #2c365e;
+  border-radius:12px;
+}
+
+.group{
+  background:#111832;
+  border:1px solid #2c365e;
+  border-radius:18px;
+  margin:14px 0;
+  padding:14px;
+}
+
+.head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+  margin-bottom:10px;
+}
+
+.ticker{
+  font-size:30px;
+  font-weight:900;
+}
+
+.company{
+  color:#b8c2dd;
+  font-size:14px;
+  margin-top:2px;
+}
+
+.sector{
+  background:#8da8ff;
+  color:#061027;
+  border-radius:999px;
+  padding:5px 9px;
+  font-size:11px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.card{
+  background:#192342;
+  border:1px solid #33406b;
+  border-radius:14px;
+  padding:12px;
+  margin-top:10px;
+}
+
+.event{
+  font-weight:800;
+  margin:0 0 6px;
+}
+
+.time{
+  color:#b8c2dd;
+  font-size:14px;
+}
+
+.timer{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+
+.box{
+  background:#253058;
+  border-radius:12px;
+  text-align:center;
+  padding:9px 4px;
+}
+
+.num{
+  font-size:23px;
+  font-weight:900;
+  display:block;
+}
+
+.lab{
+  font-size:10px;
+  color:#b8c2dd;
+}
+
+.passed{
+  opacity:.45;
+}
+
+.badge{
+  float:right;
+  background:#8da8ff;
+  color:#061027;
+  border-radius:999px;
+  padding:4px 7px;
+  font-size:10px;
+  font-weight:900;
+}
+
+.note{
+  color:#b8c2dd;
+  font-size:12px;
+  margin-top:8px;
+  line-height:1.35;
+}
+
+.footer{
+  margin-top:24px;
+  color:#b8c2dd;
+  font-size:12px;
+  line-height:1.5;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tuar’s Earnings Live</h1>
+
+<div class="sub">
+Grouped by ticker. Includes your original watchlist plus popular nearby names in semiconductors, AI tech, energy, bitcoin mining and crypto-related stocks.
+</div>
+
+<div id="now"></div>
+<div id="list"></div>
+
+<div class="footer">
+Notes: “After market close” uses 4:00 PM U.S. Eastern Time as a practical countdown reference. 
+“Before market open” uses the announced call time where available. 
+CRWV/CoreWeave is included because CRWE may have been intended as CRWV.
+</div>
+
+<script>
+console.log("Tuar’s Earnings Live");
+
+const groups = [
+{
+ ticker:"MSTR",
+ company:"Strategy",
+ sector:"Bitcoin proxy",
+ events:[
+  ["Earnings release reference","2026-05-06T04:00:00+08:00","Wed 6 May, 4:00 AM SGT","After U.S. market close reference."],
+  ["Live video webinar","2026-05-06T05:00:00+08:00","Wed 6 May, 5:00 AM SGT","Official webinar time."]
+ ]
+},
+{
+ ticker:"NVTS",
+ company:"Navitas Semiconductor",
+ sector:"Semiconductor",
+ events:[
+  ["Earnings release reference","2026-05-06T04:00:00+08:00","Wed 6 May, 4:00 AM SGT","After U.S. market close reference."],
+  ["Conference call","2026-05-06T05:00:00+08:00","Wed 6 May, 5:00 AM SGT","Official call time."]
+ ]
+},
+{
+ ticker:"AMD",
+ company:"Advanced Micro Devices",
+ sector:"Semiconductor / AI",
+ events:[
+  ["Q1 FY2026 earnings release reference","2026-05-06T04:00:00+08:00","Wed 6 May, 4:00 AM SGT","After market close reference."],
+  ["Q1 FY2026 conference call","2026-05-06T05:00:00+08:00","Wed 6 May, 5:00 AM SGT","Official call time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"SMCI",
+ company:"Super Micro Computer",
+ sector:"AI servers",
+ events:[
+  ["Fiscal Q3 2026 results call","2026-05-06T05:00:00+08:00","Wed 6 May, 5:00 AM SGT","Official call time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"ANET",
+ company:"Arista Networks",
+ sector:"AI networking",
+ events:[
+  ["Q1 2026 earnings call","2026-05-06T04:30:00+08:00","Wed 6 May, 4:30 AM SGT","Official call time: 4:30 PM ET."]
+ ]
+},
+{
+ ticker:"SHOP",
+ company:"Shopify",
+ sector:"Tech / software",
+ events:[
+  ["Q1 2026 conference call","2026-05-05T20:30:00+08:00","Tue 5 May, 8:30 PM SGT","Major tech earnings name this week."]
+ ]
+},
+{
+ ticker:"OXY",
+ company:"Occidental Petroleum",
+ sector:"Energy",
+ events:[
+  ["Q1 2026 earnings release reference","2026-05-06T04:00:00+08:00","Wed 6 May, 4:00 AM SGT","After market close reference."],
+  ["Q1 2026 conference call","2026-05-07T01:00:00+08:00","Thu 7 May, 1:00 AM SGT","Official call time: 1:00 PM ET on May 6."]
+ ]
+},
+{
+ ticker:"DVN",
+ company:"Devon Energy",
+ sector:"Energy",
+ events:[
+  ["Q1 2026 earnings release reference","2026-05-06T04:00:00+08:00","Wed 6 May, 4:00 AM SGT","After market close reference."],
+  ["Q1 2026 conference call","2026-05-06T23:00:00+08:00","Wed 6 May, 11:00 PM SGT","Official call time: 11:00 AM ET."]
+ ]
+},
+{
+ ticker:"HUT",
+ company:"Hut 8",
+ sector:"Bitcoin mining / AI infra",
+ events:[
+  ["Q1 2026 earnings release reference","2026-05-06T20:00:00+08:00","Wed 6 May, 8:00 PM SGT","Before U.S. market open reference."],
+  ["Q1 2026 conference call","2026-05-06T20:30:00+08:00","Wed 6 May, 8:30 PM SGT","Official call time: 8:30 AM ET."]
+ ]
+},
+{
+ ticker:"ARM",
+ company:"Arm Holdings",
+ sector:"Semiconductor",
+ events:[
+  ["Q4 FY2026 earnings release reference","2026-05-07T04:00:00+08:00","Thu 7 May, 4:00 AM SGT","After market close reference."],
+  ["Q4 FY2026 webcast","2026-05-07T05:00:00+08:00","Thu 7 May, 5:00 AM SGT","Official webcast time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"APP",
+ company:"AppLovin",
+ sector:"AI ad-tech",
+ events:[
+  ["Q1 2026 earnings release reference","2026-05-07T04:00:00+08:00","Thu 7 May, 4:00 AM SGT","After market close reference."],
+  ["Q1 2026 webinar","2026-05-07T05:00:00+08:00","Thu 7 May, 5:00 AM SGT","Official webinar time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"COIN",
+ company:"Coinbase",
+ sector:"Crypto exchange",
+ events:[
+  ["Q1 2026 earnings release reference","2026-05-08T04:00:00+08:00","Fri 8 May, 4:00 AM SGT","After market close reference."],
+  ["Q1 2026 earnings webcast","2026-05-08T05:30:00+08:00","Fri 8 May, 5:30 AM SGT","Official webcast time: 2:30 PM PT."]
+ ]
+},
+{
+ ticker:"CRWV",
+ company:"CoreWeave",
+ sector:"AI cloud",
+ events:[
+  ["Q1 2026 earnings conference call","2026-05-08T05:00:00+08:00","Fri 8 May, 5:00 AM SGT","Included because CRWE may have meant CRWV/CoreWeave."]
+ ]
+},
+{
+ ticker:"AFRM",
+ company:"Affirm",
+ sector:"Fintech",
+ events:[
+  ["Fiscal Q3 2026 shareholder letter reference","2026-05-08T04:00:00+08:00","Fri 8 May, 4:00 AM SGT","After market close reference."],
+  ["Fiscal Q3 2026 earnings call","2026-05-08T05:00:00+08:00","Fri 8 May, 5:00 AM SGT","Official call time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"IREN",
+ company:"IREN",
+ sector:"Bitcoin mining / AI infra",
+ events:[
+  ["Q3 FY2026 results call","2026-05-08T05:00:00+08:00","Fri 8 May, 5:00 AM SGT","Official call time: 5:00 PM ET."]
+ ]
+},
+{
+ ticker:"WULF",
+ company:"TeraWulf",
+ sector:"Bitcoin mining / AI infra",
+ events:[
+  ["Q1 2026 earnings call","2026-05-08T20:00:00+08:00","Fri 8 May, 8:00 PM SGT","Official call time: 8:00 AM ET."]
+ ]
+},
+{
+ ticker:"CRCL",
+ company:"Circle Internet Group",
+ sector:"Stablecoin / crypto",
+ events:[
+  ["Q1 2026 financial results webcast","2026-05-11T20:00:00+08:00","Mon 11 May, 8:00 PM SGT","Official webcast time: 8:00 AM ET."]
+ ]
+},
+{
+ ticker:"CLSK",
+ company:"CleanSpark",
+ sector:"Bitcoin mining",
+ events:[
+  ["Q2 FY2026 webcast","2026-05-12T04:30:00+08:00","Tue 12 May, 4:30 AM SGT","Reported webcast time: 4:30 PM ET on May 11."]
+ ]
+},
+{
+ ticker:"MARA",
+ company:"MARA Holdings",
+ sector:"Bitcoin mining / digital infra",
+ events:[
+  ["Q1 2026 conference call","2026-05-12T05:00:00+08:00","Tue 12 May, 5:00 AM SGT","Reported call time: 5:00 PM ET on May 11."]
+ ]
+},
+{
+ ticker:"NBIS",
+ company:"Nebius Group",
+ sector:"AI cloud",
+ events:[
+  ["Q1 2026 conference call","2026-05-13T20:00:00+08:00","Wed 13 May, 8:00 PM SGT","Official call time: 8:00 AM ET."]
+ ]
+},
+{
+ ticker:"NVDA",
+ company:"NVIDIA",
+ sector:"Semiconductor / AI",
+ events:[
+  ["Q1 FY2027 CFO commentary reference","2026-05-21T04:20:00+08:00","Thu 21 May, 4:20 AM SGT","NVIDIA says written commentary is expected around 1:20 PM PT."],
+  ["Q1 FY2027 earnings call","2026-05-21T05:00:00+08:00","Thu 21 May, 5:00 AM SGT","Official call time: 2:00 PM PT / 5:00 PM ET."]
+ ]
+}
+];
+
+function pad(n){
+  return String(n).padStart(2,"0");
+}
+
+function diff(ms){
+  if(ms<=0){
+    return {d:0,h:0,m:0,s:0,p:true};
+  }
+
+  let t=Math.floor(ms/1000);
+  let d=Math.floor(t/86400);
+  t%=86400;
+
+  let h=Math.floor(t/3600);
+  t%=3600;
+
+  let m=Math.floor(t/60);
+  let s=t%60;
+
+  return {d,h,m,s,p:false};
+}
+
+function nextTime(g){
+  return Math.min(...g.events.map(e=>new Date(e[1]).getTime()));
+}
+
+function render(){
+  const now=new Date();
+
+  document.getElementById("now").innerHTML =
+    "Now: " +
+    now.toLocaleString("en-SG",{
+      timeZone:"Asia/Singapore",
+      hour12:true
+    }) +
+    " SGT";
+
+  const sorted=[...groups].sort((a,b)=>nextTime(a)-nextTime(b));
+
+  let html="";
+
+  sorted.forEach(g=>{
+    html += `
+      <section class="group">
+        <div class="head">
+          <div>
+            <div class="ticker">${g.ticker}</div>
+            <div class="company">${g.company}</div>
+          </div>
+          <div class="sector">${g.sector}</div>
+        </div>
+    `;
+
+    g.events.sort((a,b)=>new Date(a[1])-new Date(b[1])).forEach(e=>{
+      let ms=new Date(e[1])-now;
+      let x=diff(ms);
+
+      html += `
+        <div class="card ${x.p?'passed':''}">
+          <span class="badge">${x.p?'PASSED':'LIVE'}</span>
+          <div class="event">${e[0]}</div>
+          <div class="time">${e[2]}</div>
+
+          <div class="timer">
+            <div class="box">
+              <span class="num">${x.d}</span>
+              <span class="lab">DAYS</span>
+            </div>
+
+            <div class="box">
+              <span class="num">${pad(x.h)}</span>
+              <span class="lab">HOURS</span>
+            </div>
+
+            <div class="box">
+              <span class="num">${pad(x.m)}</span>
+              <span class="lab">MIN</span>
+            </div>
+
+            <div class="box">
+              <span class="num">${pad(x.s)}</span>
+              <span class="lab">SEC</span>
+            </div>
+          </div>
+
+          <div class="note">${e[3]}</div>
+        </div>
+      `;
+    });
+
+    html += `</section>`;
+  });
+
+  document.getElementById("list").innerHTML=html;
+}
+
+render();
+setInterval(render,1000);
+</script>
+
+</body>
+</html>
